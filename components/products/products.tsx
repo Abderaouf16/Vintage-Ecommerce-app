@@ -13,20 +13,20 @@ type ProductTypes = {
 };
 
 export default function Products({ variants }: ProductTypes) {
-
   const params = useSearchParams();
   const paramTag = params.get("tag");
 
   const filteredVariants = useMemo(() => {
-    if(paramTag && variants) {
-       return variants.filter((variant) => 
-      variant.variantTags.some((tag) => tag.tag === paramTag))
+    if (paramTag && variants) {
+      return variants.filter((variant) =>
+        variant.variantTags.some((tag) => tag.tag === paramTag)
+      );
     }
-    return variants
-  }, [paramTag])
+    return variants;
+  }, [paramTag]);
 
   return (
-    <main className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-12">
+    <main className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
       {filteredVariants.map((variant) => (
         <div key={variant.id}>
           <Link
@@ -38,21 +38,20 @@ export default function Products({ variants }: ProductTypes) {
               alt={variant.product.title}
               width={720}
               height={480}
-              className=" rounded-md mb-4  h-4/5   drop-shadow-lg "
+              className=" rounded-md mb-2 md:mb-4  h-4/5   drop-shadow-lg "
               loading="lazy"
             />
-            <div className=" flex justify-between items-center">
-              <div className=" font-medium">
+          </Link>
+            <div className=" flex flex-col   ">
+              <div className=" text-xs text-center md:text-sm font-medium">
                 <h2> {variant.product.title}</h2>
-                <p className=" text-sm text-muted-foreground">
-                  {variant.productType}
-                </p>
               </div>
-              <Badge className="text-sm ml-2" variant={"secondary"}>
+              <div className="flex justify-center py-2  ">
+              <Badge className=" text-xs md:text-sm" variant={"secondary"}>
                 {formatPrice(variant.product.price)}
               </Badge>
+              </div>
             </div>
-          </Link>
         </div>
       ))}
     </main>
