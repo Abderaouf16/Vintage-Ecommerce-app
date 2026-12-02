@@ -224,7 +224,6 @@ export default function ProductVariant({
                     variant="destructive"
                     type="button"
                     onClick={() => setOpenDeleteDialog(true)}
-
                   >
                     Delete Variant
                   </Button>
@@ -245,9 +244,11 @@ export default function ProductVariant({
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
                       <AlertDialogAction
-                        className="bg-red-700 hover:bg-red-800"
+                        disabled={!variant?.id}
+                        className="bg-red-700 hover:bg-red-800 disabled:pointer-events-none disabled:opacity-50"
                         onClick={(e) => {
                           e.preventDefault();
+                          if (!variant?.id) return;
                           variantDelete.execute({ id: variant.id });
                         }}
                       >
