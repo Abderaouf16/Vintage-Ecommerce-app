@@ -20,9 +20,9 @@ export default async function nav() {
           <li className="flex flex-1 ">
            <Logo/>
           </li>
-          <li>
+          {/* <li>
             <ThemeToggle/>
-          </li>
+          </li> */}
           <li className="flex items-center hover:text-primary p-2 rounded-md transition-all ease-in-out duration-300 ">
             <CartDrawer />
           </li>

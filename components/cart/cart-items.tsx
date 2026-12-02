@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   Table,
@@ -6,33 +6,46 @@ import {
   TableRow,
   TableCell,
   TableHeader,
-} from "@/components/ui/table"
-import { useCartStore } from "@/lib/client-store"
-import { AnimatePresence, motion } from "framer-motion"
-import { useMemo } from "react"
-import formatPrice from "@/lib/format-price"
-import Image from "next/image"
-import { MinusCircle, PlusCircle } from "lucide-react"
-import Lottie from "lottie-react"
-import emptyCart from "@/public/empty-box.json"
-import { createId } from "@paralleldrive/cuid2"
-import { Button } from "../ui/button"
+} from "@/components/ui/table";
+import { GarbageIcon } from "@/components/ui/CustomIcons/GarbageIcon";
+import { useCartStore } from "@/lib/client-store";
+import { AnimatePresence, motion } from "framer-motion";
+import { useMemo } from "react";
+import formatPrice from "@/lib/format-price";
+import Image from "next/image";
+import { MinusCircle, PlusCircle } from "lucide-react";
+import Lottie from "lottie-react";
+import emptyCart from "@/public/empty-box.json";
+import { createId } from "@paralleldrive/cuid2";
+import { Button } from "../ui/button";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function CartItems() {
   const { cart, addToCart, removeFromCart, setCheckoutProgress } =
-    useCartStore()
+    useCartStore();
 
   const totalPrice = useMemo(() => {
     return cart.reduce((acc, item) => {
-      return acc + item.price! * item.variant.quantity
-    }, 0)
-  }, [cart])
+      return acc + item.price! * item.variant.quantity;
+    }, 0);
+  }, [cart]);
 
   const priceInLetters = useMemo(() => {
     return [...totalPrice.toFixed().toString()].map((letter) => {
-      return { letter, id: createId() }
-    })
-  }, [totalPrice])
+      return { letter, id: createId() };
+    });
+  }, [totalPrice]);
   return (
     <motion.div className="flex flex-col items-center">
       {cart.length === 0 && (
@@ -78,8 +91,50 @@ export default function CartItems() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center justify-between ">
-                      <MinusCircle
+                    <div className="flex items-center  justify-around ">
+                      <p className="text-md font-bold ">
+                        {item.variant.quantity}
+                      </p>
+
+                      <div className="">
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <button type="button" aria-label="remove from cart">
+                              <GarbageIcon className="w-5 h-5 cursor-pointer hover:text-red-700 duration-300 transition-colors" />
+                            </button>
+                          </AlertDialogTrigger>
+
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Remove item from cart?
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This will remove the product from your shopping
+                                cart.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction
+                                className="bg-red-700 hover:bg-red-800"
+                                onClick={() => {
+                                  removeFromCart({
+                                    ...item,
+                                    variant: {
+                                      quantity: 1,
+                                      variantID: item.variant.variantID,
+                                    },
+                                  });
+                                }}
+                              >
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
+                      {/* <MinusCircle
                         onClick={() => {
                           removeFromCart({
                             ...item,
@@ -87,15 +142,13 @@ export default function CartItems() {
                               quantity: 1,
                               variantID: item.variant.variantID,
                             },
-                          })
+                          });
                         }}
                         className="cursor-pointer hover:text-muted-foreground duration-300 transition-colors"
                         size={14}
-                      />
-                      <p className="text-md font-bold">
-                        {item.variant.quantity}
-                      </p>
-                      <PlusCircle
+                      /> */}
+
+                      {/* <PlusCircle
                         className="cursor-pointer hover:text-muted-foreground duration-300 transition-colors"
                         onClick={() => {
                           addToCart({
@@ -107,7 +160,7 @@ export default function CartItems() {
                           })
                         }}
                         size={14}
-                      />
+                      /> */}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -137,7 +190,7 @@ export default function CartItems() {
       </motion.div>
       <Button
         onClick={() => {
-          setCheckoutProgress("payment-page")
+          setCheckoutProgress("payment-page");
         }}
         className="max-w-md w-full"
         disabled={cart.length === 0}
@@ -145,5 +198,5 @@ export default function CartItems() {
         Confirmez
       </Button>
     </motion.div>
-  )
+  );
 }

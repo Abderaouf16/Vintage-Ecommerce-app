@@ -28,7 +28,7 @@ export default function Products({ variants }: ProductTypes) {
   return (
     <main className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
       {filteredVariants.map((variant) => (
-        <div key={variant.id}>
+        <div className="my-3" key={variant.id}>
           <Link
             className="py-2"
             href={`/products/${variant.id}?id=${variant.id}&productID=${variant.productID}&price=${variant.product.price}&title=${variant.product.title}&type=${variant.productType}&image=${variant.variantImages[0].url}`}
@@ -42,8 +42,8 @@ export default function Products({ variants }: ProductTypes) {
               loading="lazy"
             />
           </Link>
-            <div className=" flex flex-col   ">
-              <div className=" text-xs text-center md:text-sm font-medium">
+            <div className=" flex flex-col    ">
+              <div className="  text-center text-sm font-medium">
                 <h2> {variant.product.title}</h2>
               </div>
               <div className="flex justify-center py-2  ">

@@ -64,7 +64,7 @@ export default async function page(props: {
           <div className="flex flex-1 flex-col gap-2">
             <h2 className="  font-bold text-2xl">{variant?.product.title}</h2>
             <div className="flex items-center justify-between">
-              <ProductType variants={variant.product.productVariants} />
+              {/* <ProductType variants={variant.product.productVariants} /> */}
               {/* <div className="">
                 <Stars
                   rating={reviewAvg}
@@ -86,7 +86,7 @@ export default async function page(props: {
               }}
             ></div>
             <p className="text-secondary-foreground pt-2 pb-1 font-medium">
-              Couleurs Disponibles:
+              Couleur Disponible:
             </p>
             <div className=" flex gap-2 items-center pb-2">
               {variant.product.productVariants.map((proVariant) => (
