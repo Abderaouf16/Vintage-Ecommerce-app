@@ -67,6 +67,7 @@ export default function ProductVariant({
 
   const [open, setOpen] = useState(false);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [openUpdateVariantDialog, setOpenUpdateVariantDialog] = useState(false);
 
   const variantDelete = useAction(deleteVariant, {
     onExecute() {
@@ -76,7 +77,7 @@ export default function ProductVariant({
     },
     onSuccess: (data) => {
       toast.dismiss(); // Dismiss the loading message
-
+      setOpenDeleteDialog(false);
       if (data.data?.error) {
         toast.error(data.data.error);
       }
@@ -96,6 +97,7 @@ export default function ProductVariant({
     },
     onSuccess: (data) => {
       toast.dismiss(); // Dismiss the loading message
+      setOpenUpdateVariantDialog(false);
 
       if (data.data?.error) {
         toast.error(data.data.error);
@@ -209,16 +211,17 @@ export default function ProductVariant({
               <VariantImages />
               <div className=" flex gap-4 items-center justify-center">
                 <Button
+                  onClick={() => setOpenUpdateVariantDialog(true)}
                   className="w-full "
-                  type="submit"
+                  type="button"
                   disabled={
-                    status === "executing" ||
-                    !form.formState.isValid ||
-                    !form.formState.isDirty
+                    /*  status === "executing" || */
+                    !form.formState.isValid || !form.formState.isDirty
                   }
                 >
                   {editMode ? "Update Variant" : "Create Variant"}
                 </Button>
+
                 {editMode && variant && (
                   <Button
                     variant="destructive"
@@ -228,36 +231,63 @@ export default function ProductVariant({
                     Delete Variant
                   </Button>
                 )}
-                <AlertDialog
-                  open={openDeleteDialog}
-                  onOpenChange={setOpenDeleteDialog}
-                >
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        Remove this product variant from database?
-                      </AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This will remove the product variant from your database.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        disabled={!variant?.id}
-                        className="bg-red-700 hover:bg-red-800 disabled:pointer-events-none disabled:opacity-50"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (!variant?.id) return;
-                          variantDelete.execute({ id: variant.id });
-                        }}
-                      >
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
               </div>
+              <AlertDialog
+                open={openUpdateVariantDialog}
+                onOpenChange={setOpenUpdateVariantDialog}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Update this product variant ?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will update the product variant from your database.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-red-700 hover:bg-red-800 disabled:pointer-events-none disabled:opacity-50"
+                      onClick={(e) => {
+                        form.handleSubmit(onSubmit)(e);
+                      }}
+                    >
+                      Update
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+              <AlertDialog
+                open={openDeleteDialog}
+                onOpenChange={setOpenDeleteDialog}
+              >
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Remove this product variant from database?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will remove the product variant from your database.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      disabled={!variant?.id}
+                      className="bg-red-700 hover:bg-red-800 disabled:pointer-events-none disabled:opacity-50"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (!variant?.id) return;
+                        variantDelete.execute({ id: variant.id });
+                      }}
+                    >
+                      Delete
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </form>
           </Form>
         </DialogContent>
