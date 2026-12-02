@@ -27,8 +27,19 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { InputTags } from "./input-tags";
 import VariantImages from "./variant-images";
-import {  useState } from "react";
+import { useState } from "react";
 import { deleteVariant } from "@/server/actions/delete-variant";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function ProductVariant({
   children,
@@ -55,6 +66,7 @@ export default function ProductVariant({
   });
 
   const [open, setOpen] = useState(false);
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
 
   const variantDelete = useAction(deleteVariant, {
     onExecute() {
@@ -133,94 +145,122 @@ export default function ProductVariant({
         productID,
       });
     }
-  }
-
-
+  };
 
   return (
-    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
-      <DialogTrigger>{children}</DialogTrigger>
-      <DialogContent className="lg:max-w-screen-lg overflow-y-scroll max-h-[660px]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl">
-            {editMode ? "Edit Variant" : "Create Variant"}
-          </DialogTitle>
-          <DialogDescription>
-            Manage your product variants here. You can add tags, images, and
-            more.
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="productType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Product Type</FormLabel>
-                  <FormControl>
-                    <Input placeholder="shadcn" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="color"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Variant Color</FormLabel>
-                  <FormControl>
-                    <Input type="color" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+    <>
+      <Dialog open={open} onOpenChange={handleDialogOpenChange}>
+        <DialogTrigger>{children}</DialogTrigger>
+        <DialogContent className="lg:max-w-screen-lg overflow-y-scroll max-h-[660px]">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">
+              {editMode ? "Edit Variant" : "Create Variant"}
+            </DialogTitle>
+            <DialogDescription>
+              Manage your product variants here. You can add tags, images, and
+              more.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="productType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Product Type</FormLabel>
+                    <FormControl>
+                      <Input placeholder="shadcn" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="color"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Variant Color</FormLabel>
+                    <FormControl>
+                      <Input type="color" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="tags"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tags</FormLabel>
-                  <FormControl>
-                    <InputTags {...field} onChange={(e) => field.onChange(e)} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <VariantImages />
-            <div className=" flex gap-4 items-center justify-center">
-              <Button
-                className="w-full "
-                type="submit"
-                disabled={
-                  status === "executing" ||
-                  !form.formState.isValid ||
-                  !form.formState.isDirty
-                }
-              >
-                {editMode ? "Update Variant" : "Create Variant"}
-              </Button>
-              {editMode && variant && (
+              <FormField
+                control={form.control}
+                name="tags"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tags</FormLabel>
+                    <FormControl>
+                      <InputTags
+                        {...field}
+                        onChange={(e) => field.onChange(e)}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <VariantImages />
+              <div className=" flex gap-4 items-center justify-center">
                 <Button
-                  variant="destructive"
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    variantDelete.execute({ id: variant.id });
-                  }}
+                  className="w-full "
+                  type="submit"
+                  disabled={
+                    status === "executing" ||
+                    !form.formState.isValid ||
+                    !form.formState.isDirty
+                  }
                 >
-                  Delete Variant
+                  {editMode ? "Update Variant" : "Create Variant"}
                 </Button>
-              )}
-            </div>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+                {editMode && variant && (
+                  <Button
+                    variant="destructive"
+                    type="button"
+                    onClick={() => setOpenDeleteDialog(true)}
+
+                  >
+                    Delete Variant
+                  </Button>
+                )}
+                <AlertDialog
+                  open={openDeleteDialog}
+                  onOpenChange={setOpenDeleteDialog}
+                >
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Remove this product variant from database?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will remove the product variant from your database.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-red-700 hover:bg-red-800"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          variantDelete.execute({ id: variant.id });
+                        }}
+                      >
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

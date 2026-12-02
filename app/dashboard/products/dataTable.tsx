@@ -66,9 +66,7 @@ export function DataTable<TData, TValue>({
           <Input
             className="mb-8"
             placeholder="Filter Products"
-            value={
-              (table.getColumn("title")?.getFilterValue() as string) ?? ""
-            }
+            value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
             onChange={(event) =>
               table.getColumn("title")?.setFilterValue(event.target.value)
             }

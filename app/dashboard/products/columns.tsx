@@ -23,6 +23,18 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { VariantsWithImagesTags } from "@/lib/infer-types";
 import ProductVariant from "./product-variant";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useState } from "react";
 
 type ProductColumn = {
   title: string;
@@ -50,27 +62,50 @@ const ActionCell = ({ row }: { row: Row<ProductColumn> }) => {
   });
 
   const product = row.original;
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <Button variant={"ghost"}>
-          <MoreHorizontal className="w-4 h-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuItem className=" cursor-pointer dark:focus:bg-primary focus:bg-primary/50">
-          <Link href={`/dashboard/add-product?id=${product.id}`}>
-            Edit Product
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => execute({ id: product.id })}
-          className="dark:focus:bg-destructive focus:bg-destructive/50 cursor-pointer "
-        >
-          Delete Product
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button variant={"ghost"}>
+            <MoreHorizontal className="w-4 h-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem className=" cursor-pointer dark:focus:bg-primary focus:bg-primary/50">
+            <Link href={`/dashboard/add-product?id=${product.id}`}>
+              Edit Product
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() => setOpenDeleteDialog(true)}
+            className="dark:focus:bg-destructive focus:bg-destructive/50 cursor-pointer "
+          >
+            Delete Product
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove product from database?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will remove the product from your database.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-700 hover:bg-red-800"
+              onClick={() => execute({ id: product.id })}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 
@@ -87,7 +122,8 @@ export const columns: ColumnDef<ProductColumn>[] = [
     accessorKey: "variants",
     header: "Variants",
     cell: ({ row }) => {
-      const variants = (row.getValue("variants") as VariantsWithImagesTags[]) ?? [];
+      const variants =
+        (row.getValue("variants") as VariantsWithImagesTags[]) ?? [];
       return (
         <div className="flex gap-2 items-center ">
           {variants.map((variant) => (
@@ -95,10 +131,16 @@ export const columns: ColumnDef<ProductColumn>[] = [
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <ProductVariant editMode={true} variant={variant} productID={variant.productID}>
-                      <div className="w-4 h-4 rounded-full"
-                      key={variant.id}
-                      style={{background: variant.color}}/>
+                    <ProductVariant
+                      editMode={true}
+                      variant={variant}
+                      productID={variant.productID}
+                    >
+                      <div
+                        className="w-4 h-4 rounded-full"
+                        key={variant.id}
+                        style={{ background: variant.color }}
+                      />
                     </ProductVariant>
                   </TooltipTrigger>
                   <TooltipContent>
